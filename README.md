@@ -2,7 +2,7 @@
 
 Reproducibility package for the manuscript
 
-**"A qCSC-Derived Transcriptional Panel Reflects Epithelial Differentiation Rather Than Stemness in Colorectal Cancer"**
+**"A 20-Gene Transcriptomic Panel Derived from Quiescent Cancer Stem Cell Models Predominantly Reflects an Epithelial Differentiation State in Colorectal Cancer"**
 
 ---
 
@@ -11,14 +11,14 @@ Reproducibility package for the manuscript
 | Folder | Content |
 |---|---|
 | `00_config.R` | Single place where every path is declared. All scripts source this file. |
-| `gene_signature/` | **Part 1** - construction of the gene signature: TCGA sample selection, differential expression, ESTIMATE adjustment, symbol and biotype filtering, the 301 -> 885 funnel summary, and the Hallmark GSEA of Fig. 1D. Scripts are numbered in the order they must be run. |
+| `gene_signature/` | **Part 1** - construction of the gene signature: TCGA sample selection, differential expression, ESTIMATE adjustment, symbol and biotype filtering, the 301 -> 885 funnel summary, and the Hallmark GSEA of Fig. 2D. Scripts are numbered in the order they must be run. |
 | `singlecell_clinical/` | **Part 2** - single-cell analysis, panel selection, external validation and the clinical (MMR, CMS, prognosis) associations. |
 | `drug/` | **Part 3** - drug perturbation of the panel (CX-5461, Wortmannin, Emetine, Calcitriol) and the pathway-level comparison. |
 | `figures/` | One script per main figure; each reads the tables written by Parts 1-3. |
 | `data/` | Input data (not included; see section 4). |
 | `objects/` | Intermediate `.rds` objects written by the scripts. |
 | `output/` | Run logs and status tables. |
-| `run_all.R` | Runs every step in order. |
+| `run_all.R` | Runs every step in order (47 steps). |
 
 ---
 
@@ -37,6 +37,7 @@ one, when reproducing the results.
 | S4Arrays | 1.12.1 |
 | Seurat | 5.6.0 |
 | scDblFinder | 1.26.9 |
+| inferCNV | 1.28.0 |
 | limma | 3.68.5 |
 | clusterProfiler | 4.20.3 |
 | org.Hs.eg.db | 3.23.1 |
@@ -46,6 +47,7 @@ one, when reproducing the results.
 |---|---|
 | Seurat, SeuratObject | single-cell analysis (Part 2) |
 | scDblFinder, SingleCellExperiment | doublet identification (01a, 02g) |
+| inferCNV | gene-level copy-number inference (02c2-02c4) |
 | limma (3.68.x) | differential expression (01d, 01f) |
 | GSVA (2.6.x) | ssGSEA scoring (01c) |
 | estimate | stromal and immune scores (01f) |
@@ -102,7 +104,7 @@ rebuilt from the raw data by steps 02a and 02b.
 
 `singlecell_clinical/01c_download_external_scrna.R` is a convenience script that
 downloads the independent cohort GSE144735. It needs network access and is
-therefore not one of the 44 steps. If you already have the series matrix, place
+therefore not one of the 47 steps. If you already have the series matrix, place
 it under `bulk/` and skip this script.
 
 ### File formats that are accepted
@@ -155,19 +157,26 @@ gene symbols cleaned and the funnel summarised.
 
 | Step | Script | Output |
 |---|---|---|
-| 02a-02f | epithelial extraction, CNV and expression classifiers, malignancy integration, normal epithelium | cell-level objects |
-| 02g | doublet rate per sample for GSE132465 (QC descriptor; no cells removed) | `GSE132465_doublet_rate_*.csv` |
-| 03a | stability selection (30 stratified 70/30 splits) | 20-gene panel |
-| 03b | panel concordance, fidelity, decile AUC, TCGA scores | `final_panel_stable.csv` |
-| 03c | up-arm-only sensitivity, patient-level bootstrap | sensitivity tables |
-| 03d | signed direction vector | `panel_20_direction_vector.csv` |
-| 03e | explicit-threshold panel-versus-full discrimination (AUC, precision, recall) | `panel_discrimination_102030.csv` |
-| 03f | final panel figures | figures |
-| 03g | one-page summary; every number read from an existing result file | `FINAL_RESULTS_SUMMARY.csv` |
-| 04a-04c | GSE144735, GSE39582, GSE14333 | external validation tables |
-| 05a-05b | MMR discrimination and hardening | AUC, threshold, subgroups, leave-one-gene-out |
-| 05c | panel annotation, CMS | annotation tables |
-| 06a-06b | genome-wide correlation and ORA background | 25,775-gene correlation, GO tables |
+| 02a-02b | `02a_gse132465_epithelial.R`, `02b_gse188711_epithelial.R` | epithelial cells of the two single-cell cohorts (17,469 and 2,121 cells) |
+| 02c | `02c_cnv_classifier.R` | **superseded** chromosome-arm expression proxy; kept for provenance only and no longer used downstream |
+| 02c2 | `02c2_infercnv_inputs.R` | inferCNV input matrix and non-epithelial normal reference (3,000 cells) |
+| 02c3 | `02c3_infercnv_run.R` | gene-level copy-number estimates (101-gene windows, SD amplifier 1.5, no HMM segmentation) |
+| 02c4 | `02c4_infercnv_burden.R` | per-cell CNV burden |
+| 02d | `02d_expression_classifier.R` | tumour-normal expression classifier scores |
+| 02e | `02e_malignant_integration.R` | combined malignant-candidate score (AUC 0.798 for cluster 14 versus cluster 5) |
+| 02f | `02f_normal_epithelium.R` | normal epithelium object |
+| 02g | `02g_doublet_rate.R` | doublet rate per sample for GSE132465 (QC descriptor; no cells removed) -> `GSE132465_doublet_rate_*.csv` |
+| 03a | `03a_stability_selection.R` | stability selection (30 stratified 70/30 splits) -> 20-gene panel |
+| 03b | `03b_final_panel.R` | panel concordance, fidelity, decile AUC, TCGA scores -> `final_panel_stable.csv` |
+| 03c | `03c_sensitivity.R` | up-arm-only sensitivity, patient-level bootstrap |
+| 03d | `03d_export_direction_vector.R` | signed direction vector -> `panel_20_direction_vector.csv` |
+| 03e | `03e_auc_sweep.R` | explicit-threshold panel-versus-full discrimination (AUC, precision, recall) -> `panel_discrimination_102030.csv` |
+| 03f | `03f_final_figures.R` | final panel figures |
+| 03g | `03g_make_summary.R` | one-page summary; every number read from an existing result file -> `FINAL_RESULTS_SUMMARY.csv` |
+| 04a-04c | `04a_GSE144735.R`, `04b_GSE39582.R`, `04c_GSE14333_DFS.R` | external validation tables |
+| 05a-05b | `05a_MMR_status.R`, `05b_MMR_hardening.R` | MMR discrimination and hardening: AUC, threshold, subgroups, leave-one-gene-out |
+| 05c | `05c_panel_annotation.R` | panel annotation, CMS |
+| 06a-06b | `06a_genomewide_correlation.R`, `06b_ORA_background.R` | 25,775-gene correlation, GO tables |
 
 **Part 3 - Drug perturbation**
 
@@ -176,31 +185,54 @@ gene symbols cleaned and the funnel summarised.
 | 07a | `07a_CX5461.R` | CX-5461 delta score |
 | 07b | `07b_Wortmannin.R` | Wortmannin delta score |
 | 07c | `07c_Emetine.R` | Emetine delta score |
-| 07d | `07d_Calcitriol.R` | Calcitriol tumour-versus-normal delta |
-| 07e | `07e_pathway_sets.R` | pathway-level concordance |
+| 07d | `07d_Calcitriol.R` | Calcitriol tumour-versus-normal delta, paired by patient |
+| 07e | `07e_pathway_sets.R` | pathway-level concordance; the tumour-versus-normal comparison of the per-patient deltas uses a paired Wilcoxon signed-rank test (V = 19, P = 0.094) |
 
 **Figures**
 
+Figure numbers follow the revised manuscript, in which the gene-selection
+workflow is Figure 1.
+
 | Step | Script | Figure |
 |---|---|---|
-| 08a | `08a_Fig1_volcano.R` | Fig. 1A |
-| 08b | `08b_Fig2B_umap_lineage.R` | Fig. 2B (UMAP of all GSE188711 cells by lineage) |
-| 08b2 | `08b_Fig2E_umap_zoom.R` | Fig. 2E (zoom on the epithelial clusters 5 and 14) |
-| 08c | `08c_Fig3_normal_tumour.R` | Fig. 3A, 3B |
-| 08d | `08d_Fig4_prognosis_MMR.R` | Fig. 4 |
-| 08e | `08e_Fig5_annotation.R` | Fig. 5 |
-| 08f | `08f_Fig6_drug_ROC.R` | Fig. 4E-G |
+| - | (workflow diagram, not generated by code) | Fig. 1 |
+| 08a | `08a_Fig1_volcano.R` | Fig. 2A |
+| 08b | `08b_Fig2B_umap_lineage.R` | Fig. 3B (UMAP of all GSE188711 cells by lineage) |
+| 08b2 | `08b_Fig2E_umap_zoom.R` | Fig. 3E (zoom on the epithelial clusters 5 and 14) |
+| 08c | `08c_Fig3_normal_tumour.R` | Fig. 4A-4E; also writes `Fig5_paired_arm_decomposition.csv` |
+| 08d | `08d_Fig4_prognosis_MMR.R` | Fig. 5A-5G |
+| 08e | `08e_Fig5_annotation.R` | Fig. 6A-6E |
+| 08f | `08f_Fig6_drug_ROC.R` | Fig. 7A-7G |
 
 ---
 
-## 6. Reproducibility
+## 6. Reviewer-response analyses
+
+The analyses added during revision are distributed as separate self-contained
+packages. Each has its own `README.md`, script(s) and `outputs/` folder, and none
+of them modifies the main pipeline.
+
+| Package | Question addressed | Main outputs |
+|---|---|---|
+| `expansion_analysis_pkg` | How many of the 822 axis genes and of the 20 panel genes come from the original experimental signature | `panel_gene_provenance.csv`, `signature_versus_axis_ends.csv` |
+| `regan_exclusion_pkg` | Whether the result depends on the Regan-derived genes; contribution of the three models (Table S7) | `08c_stable_panel_regan_excluded.txt`, `15_regan_only_panel.txt`, `13_mmr_transfer.rds` |
+| `ESM_exclusion_analysis` | Whether the findings survive removal of the 301 signature genes from the differential-expression background | re-filtered differential expression, stability selection, score comparison |
+| `panel_removal_pkg` | Whether the panel-axis agreement is an artefact of self-inclusion | correlation with the reduced 802-gene axis |
+| `external_arm_auc_pkg` | Arm-level AUC decomposition in GSE13294 and GSE13067 | `external_arm_auc_by_cohort.csv` |
+| `histology_proxy_pkg` | Secretory versus absorptive marker correlations | `histology_proxy_marker_correlations.csv`, `histology_proxy_class_summary.csv` |
+| `mmr_adjustment_pkg` | MMR association after adjustment for tumour location, BRAF, KRAS, CIMP and CIN | `mmr_adjustment_models.csv`, `mmr_adjustment_crosstabs.csv` |
+| `prognosis_subgroup_pkg` | Stage II/III and adjuvant-chemotherapy subgroups | `GSE39582_prognosis_subgroups.csv` |
+
+---
+
+## 7. Reproducibility
 
 `VALIDATION.md` reports the result of an end-to-end run and a table-by-table
 comparison with the values reported in the manuscript.
 
 ---
 
-## 7. Notes
+## 8. Notes
 
 ### Gene sets used by step 07e
 
@@ -211,7 +243,6 @@ canonical pathways (`c2.cp`). Place the three files in
 `c2.cp.gmt`; the script looks there first and only downloads them from
 https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2024.1.Hs/ when they
 are absent. Steps 07a-07d do not need any gene set file.
-
 
 ### Run-to-run variability of the GSEA enrichment scores
 
@@ -241,6 +272,6 @@ original analysis, a difference of 0.03).
 
 ---
 
-## 8. Licence
+## 9. Licence
 
 MIT. See `LICENSE`.
