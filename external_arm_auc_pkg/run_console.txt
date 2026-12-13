@@ -1,0 +1,48 @@
+external_arm_auc.R
+  R version : R version 4.6.1 (2026-06-24 ucrt)
+  pROC      : 1.19.1
+  output    : D:\审稿回复\external_arm_auc_pkg\outputs
+  UP genes  : 17
+  DOWN genes: 3
+
+==========================================================================
+cohort: GSE13294
+==========================================================================
+  samples: 155 ; features: 19320
+  log2(x+1) applied: FALSE
+  genes matched: up = 17/17, down = 3/3
+  analysable cases: 155 (MSI 78 / MSS 77)
+  panel    = mean(up) - mean(down) : AUC 0.703 (0.621-0.786)
+  up arm   = +mean(up)             : AUC 0.668 (0.582-0.754)
+  down arm = -mean(down)           : AUC 0.693 (0.610-0.777)
+  DeLong down arm vs panel : P = 0.716
+  DeLong up arm   vs panel : P = 0.105
+  DeLong down arm vs up arm: P = 0.574
+  -> the downregulated arm does NOT reach a higher AUC than the full panel
+
+==========================================================================
+cohort: GSE13067
+==========================================================================
+  samples: 74 ; features: 19320
+  log2(x+1) applied: FALSE
+  genes matched: up = 17/17, down = 3/3
+  analysable cases: 74 (MSI 11 / MSS 63)
+  panel    = mean(up) - mean(down) : AUC 0.742 (0.565-0.918)
+  up arm   = +mean(up)             : AUC 0.609 (0.435-0.783)
+  down arm = -mean(down)           : AUC 0.823 (0.677-0.968)
+  DeLong down arm vs panel : P = 0.0298
+  DeLong up arm   vs panel : P = 0.00382
+  DeLong down arm vs up arm: P = 0.00209
+  -> the downregulated arm reaches a HIGHER AUC than the full panel
+
+=== summary ===
+   cohort   n n_MSI n_MSS AUC_panel AUC_up_arm AUC_down_arm P_down_vs_panel
+ GSE13294 155    78    77    0.7033     0.6680       0.6935          0.7160
+ GSE13067  74    11    63    0.7417     0.6089       0.8225          0.0298
+ down_gt_panel
+         FALSE
+          TRUE
+
+written: external_arm_auc_by_cohort.csv, external_arm_auc_genes.csv,
+         external_arm_auc_scores.csv, session_info.txt, external_arm_auc_log.txt
+done -> D:\审稿回复\external_arm_auc_pkg\outputs

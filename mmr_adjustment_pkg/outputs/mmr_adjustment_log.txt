@@ -1,0 +1,35 @@
+mmr_covariate_adjustment.R
+  R version : R version 4.6.1 (2026-06-24 ucrt)
+  pROC      : 1.19.1
+  output    : D:\审稿回复\mmr_adjustment_pkg\outputs
+
+=== covariate distributions (all samples in the matrix) ===
+  dataset : discovery=443, Non Tumoral=19, validation=123
+  mmr.status : dMMR=77, N/A=49, pMMR=459
+  tumor.location : distal=351, N/A=2, proximal=232
+  tnm.stage : 0=4, 1=38, 2=271, 3=210, 4=60, N/A=2
+  Sex : Female=263, Male=322
+  chemotherapy.adjuvant : N=326, N/A=19, Y=240
+  braf.mutation : M=51, N/A=73, WT=461
+  kras.mutation : M=217, N/A=40, WT=328
+  cimp.status : -=420, +=93, N/A=72
+  cin.status : -=112, +=369, N/A=104
+
+=== analysis frame ===
+  tumours with MMR annotation: 519 (dMMR 75, pMMR 444)
+
+=== dMMR proportion by tumour location (%) ===
+
+=== dMMR proportion by BRAF status (%) ===
+
+=== logistic models for dMMR (outcome: dMMR versus pMMR) ===
+  M1 panel only                                  n=519 events=75  OR/SD=2.83 (2.09-3.82)  P=1.4e-11
+  M2 panel + age + sex + stage + chemo           n=501 events=73  OR/SD=2.82 (2.04-3.90)  P=3.7e-10
+  M3 M2 + tumour location                        n=501 events=73  OR/SD=2.40 (1.72-3.35)  P=3.1e-07
+  M4 M3 + BRAF + KRAS                            n=445 events=70  OR/SD=1.95 (1.33-2.86)  P=0.00064
+  M5 M4 + CIMP + CIN                             n=396 events=62  OR/SD=1.56 (1.00-2.45)  P=0.052
+
+=== summary ===
+
+note: histological grade and mucinous histology are not reported at the sample
+      level in any of the three cohorts and could not be tested.
