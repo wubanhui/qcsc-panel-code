@@ -95,8 +95,16 @@ data/
 ├── deg_gsva/         TCGA differential expression tables and signature lists
 ├── drug/             GSE201899, GSE18005, GSE5486, GSE100785 series matrices
 ├── MMR_external_validation/
+├── TCGA_CRC_qCSC_Hallmark_GSEA_GSVA_<timestamp>/
+│   └── TCGA_CRC_qCSC_Hallmark_GSEA_ALL_RESULTS_FINAL.csv   (read by 01f)
 └── gencode.v50.basic.annotation.gtf.gz
 ```
+
+`TCGA_CRC_qCSC_Hallmark_GSEA_GSVA_<timestamp>/TCGA_CRC_qCSC_Hallmark_GSEA_ALL_RESULTS_FINAL.csv`
+is the unadjusted Hallmark GSEA result written by the earlier `gsea.R` script,
+the precursor of step 01e. Step 01f reads it as the unadjusted reference for the
+original-versus-adjusted comparison, so this directory must be present under
+`DATA_ROOT` before `run_all.R` is started.
 
 `intermediate/two_cohort_panel/panel_data.rds` (about 127 MB) holds the paired
 two-cohort expression object. It is not shipped with this package; it is
@@ -138,9 +146,11 @@ mount does not stop the run.
 **Part 1 - Gene signature**
 
 The order below follows the original analysis: the protein-coding signature is
-built first, then TCGA is matched and scored, the differential expression and
-its GSEA are computed, the ESTIMATE adjustment is applied, and only then are the
-gene symbols cleaned and the funnel summarised.
+built first, then TCGA is matched and scored, the differential expression is
+computed, the ESTIMATE adjustment is applied (01f), the Hallmark GSEA and its
+original-versus-adjusted comparison are computed (01e), and only then are the
+gene symbols cleaned and the funnel summarised. Step 01e requires the
+ESTIMATE-adjusted table written by 01f and therefore runs after it.
 
 | Step | Script | Original script | Output |
 |---|---|---|---|
@@ -148,8 +158,8 @@ gene symbols cleaned and the funnel summarised.
 | 01b | `01b_tcga_sample_matching.R` | tcga_matching.R | 380 primary tumours, `TCGA_CRC_380_samples.RData` |
 | 01c | `01c_tcga_scoring.R` | gsva.R | ssGSEA scores, median split 190 / 190 |
 | 01d | `01d_tcga_differential.R` | deg.R | 2,795 DEG (2,292 up / 503 down) |
-| 01e | `01e_hallmark_gsea.R` | gsea.R | Hallmark NES for the unadjusted model |
-| 01f | `01f_estimate_adjust.R` | robustness_estimate.R | 1,595 ESTIMATE-adjusted DEG; 1,295 concordant; GSEA comparison |
+| 01f | `01f_estimate_adjust.R` | robustness_estimate.R | 1,595 ESTIMATE-adjusted DEG; 1,295 concordant; adjusted Hallmark GSEA and comparison with the unadjusted GSEA |
+| 01e | `01e_hallmark_gsea.R` | gsea.R | Hallmark NES for the unadjusted and adjusted models; pathway comparison (**requires the table written by 01f, so 01e runs after 01f**) |
 | 01g | `01g_symbol_and_biotype_filter.R` | gene_cleaning_optimized.R | 885-gene consensus set (768 up / 117 down) |
 | 01h | `01h_gene_funnel_summary.R` | - | `tables/gene_funnel_summary.csv` |
 
